@@ -4,7 +4,10 @@ import UploadZone from './components/UploadZone'
 import KeywordInput from './components/KeywordInput'
 import RankList from './components/RankList'
 
-const API = 'http://127.0.0.1:8000'
+
+const API_URL = "https://resume-keyword-filter.onrender.com";
+
+axios.post(`${API_URL}/analyze`, formData);
 
 export default function App() {
   const [files, setFiles]       = useState([])
