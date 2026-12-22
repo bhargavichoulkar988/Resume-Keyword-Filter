@@ -5,9 +5,7 @@ import KeywordInput from './components/KeywordInput'
 import RankList from './components/RankList'
 
 
-const API_URL = "https://resume-keyword-filter.onrender.com";
-
-axios.post(`${API_URL}/analyze`, formData);
+const API_URL = import.meta.env.VITE_API_URL || 'https://resume-keyword-filter.onrender.com'
 
 export default function App() {
   const [files, setFiles]       = useState([])
@@ -28,10 +26,10 @@ export default function App() {
     setLoading(true)
     setResults([])
     try {
-      const { data } = await axios.post(`${API}/upload`, form)
+      const { data } = await axios.post(`${API_URL}/upload`, form)
       setResults(data.results)
     } catch {
-      setError('Cannot connect to backend. Make sure the Python server is running on port 8000.')
+      setError('Cannot connect to the backend. Please try again in a moment.')
     } finally {
       setLoading(false)
     }
