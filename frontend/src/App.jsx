@@ -28,8 +28,17 @@ export default function App() {
     try {
       const { data } = await axios.post(`${API_URL}/upload`, form)
       setResults(data.results)
-    } catch {
-      setError('Cannot connect to the backend. Please try again in a moment.')
+    } catch (error) {
+      const response = axios.isAxiosError(error) ? error.response : undefined
+      const detail = response?.data?.detail
+
+      if (typeof detail === 'string') {
+        setError(detail)
+      } else if (response) {
+        setError(`Backend request failed (${response.status}). Please try again.`)
+      } else {
+        setError('No response from the backend. It may be waking up; please try again in a moment.')
+      }
     } finally {
       setLoading(false)
     }
