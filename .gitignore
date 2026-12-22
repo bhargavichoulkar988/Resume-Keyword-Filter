@@ -1,0 +1,10 @@
+
+# Dependencies
+frontend/node_modules/
+
+# Build files
+frontend/dist/
+
+# Cache
+frontend/.cache/
+frontend/node_modules/.cache/
