@@ -1,4 +1,5 @@
 import json
+import os
 import unittest
 from unittest.mock import patch
 
@@ -6,7 +7,7 @@ from fastapi.testclient import TestClient
 from postgrest.exceptions import APIError
 from storage3.utils import StorageException
 
-from main import SupabaseConfigurationError, app, score_resume
+from main import SupabaseConfigurationError, app, get_supabase_client, score_resume
 
 
 def make_pdf(text: str) -> bytes:
@@ -85,6 +86,26 @@ class ScoreResumeTests(unittest.TestCase):
 
         self.assertEqual([item["keyword"] for item in matched], ["C++", ".NET", "Node.js"])
         self.assertEqual([item["keyword"] for item in missed], ["Java"])
+
+
+class SupabaseConfigurationTests(unittest.TestCase):
+    def test_prefers_server_side_service_role_key(self):
+        get_supabase_client.cache_clear()
+        self.addCleanup(get_supabase_client.cache_clear)
+        url = "https://example.supabase.co"
+
+        with patch.dict(
+            os.environ,
+            {
+                "SUPABASE_URL": url,
+                "SUPABASE_KEY": "legacy-key",
+                "SUPABASE_SERVICE_ROLE_KEY": "server-key",
+            },
+        ):
+            with patch("main.create_client", return_value=object()) as create_client:
+                get_supabase_client()
+
+        create_client.assert_called_once_with(url, "server-key")
 
 
 class UploadTests(unittest.TestCase):

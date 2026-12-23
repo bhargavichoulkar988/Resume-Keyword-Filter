@@ -34,10 +34,10 @@ class SupabaseConfigurationError(RuntimeError):
 @lru_cache(maxsize=1)
 def get_supabase_client():
     url = os.getenv("SUPABASE_URL")
-    key = os.getenv("SUPABASE_KEY")
+    key = os.getenv("SUPABASE_SERVICE_ROLE_KEY") or os.getenv("SUPABASE_KEY")
     if not url or not key:
         raise SupabaseConfigurationError(
-            "SUPABASE_URL and SUPABASE_KEY must be configured to save results."
+            "SUPABASE_URL and a server-side Supabase key must be configured to save results."
         )
     parsed_url = urlsplit(url)
     if parsed_url.scheme not in ("http", "https") or not parsed_url.netloc:
